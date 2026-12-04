@@ -144,6 +144,7 @@ load_mass_points() {
         mapping_year="2022"
     elif [[ "$YEAR" == "2023Full" ]]; then
         mapping_year="2023"
+        filename_tree="Tree_Data_Parking.root"
     fi
     mapping_file="/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/${mapping_year}/${filename_tree}"
 
@@ -262,3 +263,10 @@ done
 chmod +x "$master_submit"
 echo "[SUCCESS] All ${MODE}ing jobs for ${REGION} prepared."
 echo "          Submit with: bash $master_submit"
+
+
+
+# for i in {0..4}; do bash run_fold.sh -y 2022Full -m test -r 3b -tr 3btest -s $i; done
+# for i in {0..4}; do bash /data/dust/user/wanghaoy/XtoYH4b/Background_2022Full/3btest_evaluation/SplitIndex$i/job3/condor_submit_test_3b_Background_2022Full.sh; done
+# for i in {0..4}; do bash run_fold.sh -y 2022Full -m test -r 3b -tr 3bHiggsMW -s $i; done
+# for i in {0..4}; do bash /data/dust/user/wanghaoy/XtoYH4b/Background_2022Full/3bHiggsMW_evaluation/SplitIndex$i/job3/condor_submit_test_3b_Background_2022Full.sh; done

@@ -3,7 +3,7 @@ warnings.filterwarnings("ignore", message="The value of the smallest subnormal")
 import sys
 sys.path.append("/data/dust/user/wanghaoy/XtoYH4b/XtoYH4b_Background_DNN")
 import fold_functions_ptcut
-from fold_functions_ptcut import get_hist_with_total_error, get_fold_hists, get_split_fold_hists, check_h_nomerror_2b_staterror, get_fold_errors, check_4b_2b_errors, calculate_error_from_histograms, get_lumi
+from fold_functions_ptcut import get_hist_with_total_error, get_fold_hists, get_split_fold_hists, get_fold_errors, check_4b_2b_errors, calculate_error_from_histograms, get_lumi
 
 import ROOT
 import numpy as np
@@ -122,7 +122,7 @@ vars_to_plot = ["MX", "MY", "MH", "Score", "Unrolled_MXMY",
 with open(log_filename1, "w") as f_log1:
     with open(log_filename2, "w") as f_log2:
         for var in vars_to_plot:
-            edges, y_model, y_4b, y_2b, err_tot, scale_factor, chi2_val, chi2_2b, err_stat, err_sys, ratio_3b_2b, ratio_3b_2b_w, ratio_err_tot, ratio_err_stat, ratio_err_sys, err_stat_4b= get_hist_with_total_error(
+            edges, y_model, y_4b, y_2b, err_tot, scale_factor, chi2_val, chi2_2b, err_stat, err_sys, ratio_3b_2b, ratio_3b_2b_w, ratio_err_tot, ratio_err_stat, ratio_err_sys, err_stat_4b, pval_val, pval_2b = get_hist_with_total_error(
                 f, var, n_folds, normalize=normalize, TrainRegion=args.TrainRegion,
                 SplitIndex=args.SplitIndex
             )
@@ -151,8 +151,13 @@ with open(log_filename1, "w") as f_log1:
             err_sys = err_sys / bin_widths
             err_stat_4b = err_stat_4b / bin_widths
             err_stat_2b = err_stat_2b / bin_widths
+            # pval_val = pval_val / bin_widths
+            # pval_2b = pval_2b / bin_widths
 
             result_line = (f"{var}: Chi2/NDF (w/ total err) = {chi2_val:.3f} | ")
+            result_line += (f"Chi2/NDF (w/ stat err) = {chi2_2b:.3f} | ")
+            result_line += (f"P-value (w/ total err) = {pval_val:.3g} | ")
+            result_line += (f"P-value (w/ stat err) = {pval_2b:.3g}")
             f_log1.write(result_line + "\n")
 
             fig, (ax, rax) = plt.subplots(
@@ -217,8 +222,8 @@ with open(log_filename1, "w") as f_log1:
 
 
             rax.fill_between(edges, r_band_low, r_band_high, step='post', color='gray', alpha=0.3)
-            rax.errorbar(x_centers, r_raw, yerr=ratio_err_4b2b, fmt='o', color='red', label=rf"{labels[0]}/{labels[1]} $\frac{{\chi^2}}{{NDF}}={chi2_2b:.2f}$")
-            rax.errorbar(x_centers, ratio, yerr=ratio_err_4b2b_w, fmt='o', color='blue', label=rf"{labels[0]}/{labels[2]} $\frac{{\chi^2}}{{NDF}}={chi2_val:.2f}$")
+            rax.errorbar(x_centers, r_raw, yerr=ratio_err_4b2b, fmt='o', color='red', label=rf"{labels[0]}/{labels[1]} $\frac{{\chi^2}}{{NDF}}={chi2_2b:.2f}$, $p={pval_2b:.2e}$")
+            rax.errorbar(x_centers, ratio, yerr=ratio_err_4b2b_w, fmt='o', color='blue', label=rf"{labels[0]}/{labels[2]} $\frac{{\chi^2}}{{NDF}}={chi2_val:.2f}$, $p={pval_val:.2e}$")
             rax.fill_between(edges, r_band_stat_low, r_band_stat_high, step='post', facecolor='none', edgecolor='green', hatch='////', alpha=0.5)
 
             rax.set_ylim(0.5, 1.5)
@@ -356,3 +361,4 @@ print(f"  -> Saved plots to {output_dir}")
 f.Close()
 
 # python3 plot_fold.py --YEAR ${YEAR} --isScaling 1 --isBalanceClass 0 --Model DNN --runType ${run_type} --TrainRegion ${train_region} --TestRegion ${test_region} --Nfold 10
+# python3 plot_fold.py --YEAR 2025 --isScaling 1 --isBalanceClass 0 --Model DNN --runType test-only --TrainRegion 4b --TestRegion 4btest --MX 1800 --MY 600 --Nfold 10

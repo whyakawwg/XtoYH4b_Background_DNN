@@ -7,7 +7,6 @@ sys.path.append("/data/dust/user/wanghaoy/XtoYH4b/XtoYH4b_Background_DNN")
 import fold_functions_ptcut
 from fold_functions_ptcut import (
     get_hist_with_total_error,
-    get_hist_with_total_error_Mass,
     get_fold_hists,
     get_split_fold_hists,
     get_label_name,
@@ -15,7 +14,6 @@ from fold_functions_ptcut import (
     get_lumi,
     error_bands,
     load_nonclosure_factor,
-    make_hist,
     get_binning_mappings,
 )
 
@@ -941,7 +939,7 @@ def run_create_uncertainty_histograms(args):
         if SaveNonClosure:
             (edges, y_mean, y_3T, y_2T, err_tot, scale, chi2_val, chi2_2b,
              err_stat, err_sys, ratio_3b_2b, ratio_3b_2b_w,
-             ratio_err_tot, ratio_err_stat, ratio_err_sys, err_stat_4b) = result_hist
+             ratio_err_tot, ratio_err_stat, ratio_err_sys, err_stat_4b, pval_val, pval_2b) = result_hist
             save_non_closure_factor(var, edges, ratio_3b_2b_w,
                                     out_filename=nonclosure_factors_file(args),
                                     exclude_my_bins=None)
@@ -951,7 +949,7 @@ def run_create_uncertainty_histograms(args):
             (edges, y_mean, y_3T, y_2T, err_tot, scale, chi2_val, chi2_2b,
              err_stat, err_sys, ratio_3b_2b, ratio_3b_2b_w,
              ratio_err_tot, ratio_err_stat, ratio_err_sys,
-             err_nc, ratio_err_nonclosure, chi2_Nonc, err_stat_4b) = result_hist
+             err_nc, ratio_err_nonclosure, chi2_Nonc, err_stat_4b, pval_val, pval_2b, pval_Nonc) = result_hist
 
         err_nc_3b = None
         if nc_3b_path is not None:

@@ -160,19 +160,20 @@ else:
     BalanceClass = "NoBalanceClass"
 
 if args.runType == "test-only":
-    if args.YEAR == "2024" or args.YEAR == "2025":
-        filename_Tree = "Tree_Data_Parking.root"
-    else: 
+    if args.YEAR == "2022" or args.YEAR == "2022EE" or args.YEAR == "2022Full":
         filename_Tree = "Tree_Data.root"
+    else: 
+        filename_Tree = "Tree_Data_Parking.root"
 
     if args.YEAR == "2022Full":
         filename_2022 = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/2022/Tree_Data.root" 
         filename_2022EE = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/2022EE/Tree_Data.root" 
         input_files = [filename_2022, filename_2022EE]
+        # input_files = [filename_2022EE]
         feature_names, features, combined_tree, aux_data = processing(input_files, args=args)
     elif args.YEAR == "2023Full":
-        filename_2023 = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/2023/Tree_Data.root" 
-        filename_2023BPix = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/2023BPix/Tree_Data.root" 
+        filename_2023 = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/2023/Tree_Data_Parking.root" 
+        filename_2023BPix = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/2023BPiX/Tree_Data_Parking.root" 
         input_files = [filename_2023, filename_2023BPix]
         feature_names, features, combined_tree, aux_data = processing(input_files, args=args)
     else:

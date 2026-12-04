@@ -12,7 +12,7 @@ from tensorflow.keras import Input, Model
 from tensorflow.keras.layers import Dense, Flatten
 from tensorflow.keras.optimizers import Adam
 from tensorflow.keras.layers import BatchNormalization, Dropout
-from tensorflow.keras.callbacks import EarlyStopping
+from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
 import xgboost as xgb
 from sklearn.metrics import classification_report, roc_auc_score, roc_curve, auc
 from sklearn.utils import shuffle
@@ -138,13 +138,18 @@ if args.runType == "train-only":
 
         inputs = Input(shape=(len(X_train[0]),))
         x = Flatten()(inputs)
-        x = Dense(128, activation='relu')(x)
-        x = BatchNormalization()(x)
-        x = Dropout(0.2)(x)
+        # x = Dense(128, activation='relu')(x)
+        # x = BatchNormalization()(x)
+        # x = Dropout(0.2)(x)
 
-        x = Dense(64, activation='relu')(x)
-        x = BatchNormalization()(x)
-        x = Dropout(0.2)(x)
+        # x = Dense(64, activation='relu')(x)
+        # x = BatchNormalization()(x)
+        # x = Dropout(0.2)(x)
+        from tensorflow.keras.regularizers import l2
+        x = Dense(64, activation='relu', kernel_regularizer=l2(1e-4))(x)
+        x = BatchNormalization()(x); x = Dropout(0.3)(x)
+        x = Dense(32,  activation='relu', kernel_regularizer=l2(1e-4))(x)
+        x = BatchNormalization()(x); x = Dropout(0.3)(x)
 
         outputs = Dense(1, activation='sigmoid')(x)
 

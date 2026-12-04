@@ -102,7 +102,7 @@ def write_fold(args):
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Prepare K-Fold splits and normalization metadata for XtoYH4b background estimation.")
-    parser.add_argument("--YEAR", type=str, required=True, help="Data taking year (e.g., 2024, 2022Full)")
+    parser.add_argument("--YEAR", "-y", type=str, required=True, help="Data taking year (e.g., 2024, 2022Full)")
     parser.add_argument("--K", type=int, default=10, help="Number of folds (default: 10)")
     args = parser.parse_args()
 
@@ -112,12 +112,16 @@ if __name__ == "__main__":
     # Era Mapping Logic
     era_mapping = {
         "2022Full": ["2022", "2022EE"],
-        "2023Full": ["2023", "2023BPix"]
+        "2023Full": ["2023", "2023BPiX"]
     }
     subdirs = era_mapping.get(YEAR, [YEAR])
 
     base_input_dir = "/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/"
-    file_paths = [f"{base_input_dir}{subdir}/Tree_Data_Parking.root" for subdir in subdirs]
+    if YEAR == "2022" or YEAR == "2022EE" or YEAR == "2022Full":
+        tree_name = "Tree_Data.root"
+    else:
+        tree_name = "Tree_Data_Parking.root"
+    file_paths = [f"{base_input_dir}{subdir}/{tree_name}" for subdir in subdirs]
     
     OUTPUT_DIR = f"/data/dust/user/wanghaoy/XtoYH4b/Bkg_10fold_datafile/{YEAR}/"
 

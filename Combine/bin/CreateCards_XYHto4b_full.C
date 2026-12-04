@@ -307,7 +307,7 @@ int main(int argc, char **argv) {
   for (auto const& signal_mass : signals) {
   ch::CombineHarvester cb;
   vector<string> active_signals = {signal_mass};
-  const string input_filename = "InputFiles/combine_input_XYH4b_" + year +
+  const string input_filename = "InputFiles/4b/combine_input_XYH4b_" + year +
                                 "_NMSSM-" + signal_mass + ".root";
   ShapeBinning shape_binning;
   if (mode == "data_driven" &&
@@ -367,7 +367,7 @@ int main(int argc, char **argv) {
     // Correlated uncertainties across eras
 	 "PU",
     //  "LHEScale_muR","LHEScale_muF",
-	 "LHEScale","LHEPDF","LHEAlphaS","PS_ISR","PS_FSR",
+	 "LHEScale","LHEPDF","PS_ISR","PS_FSR", //"LHEAlphaS",
 
     // Correlated JES uncertainties across eras
     "JES_AbsoluteMPFBias", "JES_AbsoluteScale", "JES_FlavorQCD", "JES_Fragmentation",
@@ -384,6 +384,7 @@ int main(int argc, char **argv) {
     "JES_RelativePtEC1", "JES_RelativePtEC2", 
     "JES_RelativeSample", "JES_RelativeStatEC", "JES_RelativeStatFSR",
     "JES_TimePtEta",
+    "Trig_pt", "Trig_btag", "Trig_L1HT",
   };
 
   for (string& syst : ErasDecoSystNames) {
@@ -395,7 +396,7 @@ int main(int argc, char **argv) {
   if (btag_sf_option == "WP") {
       SystNames.push_back("Btag_WP_SF_correlated");
       // SystNames.push_back("Btag_WP_SF_uncorrelated");
-      SystNames.push_back("Btag_WP_SF_uncorrelated" + "_" + year);
+      SystNames.push_back("Btag_WP_SF_uncorrelated_" + year);
   } else if (btag_sf_option == "Shape") {
       SystNames.push_back("Btag_SF_jes");
       SystNames.push_back("Btag_SF_lf");
@@ -432,12 +433,13 @@ int main(int argc, char **argv) {
       }
 
       // Add rateParam 
-      cb.cp().process({"Inclusive_Bkg"}).AddSyst(
-          cb, "bkg_norm_"+year, "rateParam", ch::syst::SystMap<>::init(1.0)
-      );
+    // Commmented out only for testing! on 14 Sept
+    //   cb.cp().process({"Inclusive_Bkg"}).AddSyst(
+    //       cb, "bkg_norm_"+year, "rateParam", ch::syst::SystMap<>::init(1.0)
+    //   );
 
-      // Set the range [0.1, 2.5] for the parameter
-      cb.GetParameter("bkg_norm_"+year)->set_range(0.1, 2.5);
+    //   // Set the range [0.1, 2.5] for the parameter
+    //   cb.GetParameter("bkg_norm_"+year)->set_range(0.1, 2.5);
 
       // Add one uncertainty for every MY bin overlapping 90--150 GeV.
     if (add_higgsMW_my_uncertainty) {
@@ -667,12 +669,13 @@ int main(int argc, char **argv) {
 		const string datacard_filename = b + "_" + m + ".txt";
 		cb.cp().bin({b}).mass({m, "*"}).WriteDatacard(datacard_filename, output);
 
-        ofstream out_file;
-		out_file.open(datacard_filename, ios_base::app); // ios_base::app ensures we add to the end
-		if (out_file.is_open()) {
-		    out_file << "* autoMCStats 0\n";
-		    out_file.close();
-		}
+        // Only commented out for testing on 14 Sept
+        // ofstream out_file;
+		// out_file.open(datacard_filename, ios_base::app); // ios_base::app ensures we add to the end
+		// if (out_file.is_open()) {
+		//     out_file << "* autoMCStats 0\n";
+		//     out_file.close();
+		// }
 		if (!sortDatacardNuisances(datacard_filename)) return 1;
 	}
   //! [part9]

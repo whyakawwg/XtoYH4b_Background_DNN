@@ -186,10 +186,9 @@ def process_histogram(histogram_name, output_file_name, input_dir, signals,
 
 
 # Input signal and background processes here
+input_dir = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/{args.YEAR}/" #SIGNAL/HLT_HT250/"
 
-input_dir = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/{args.YEAR}/SIGNAL/HLT_HT250/"
-
-bkg_dir = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/BackgroundEstimation/{args.YEAR}/"
+bkg_dir = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/BackgroundEstimation/{args.YEAR}/4b/"
 input_dir = input_dir.rstrip("/") + "/"
 bkg_dir = bkg_dir.rstrip("/") + "/"
 
@@ -238,6 +237,7 @@ signal_systematic_uncs = [
 	 "JES_RelativePtBB", "JES_RelativePtEC1", "JES_RelativePtEC2", 
 	 "JES_RelativeBal", "JES_RelativeSample", "JES_RelativeStatEC", "JES_RelativeStatFSR", 
 	 "JES_SinglePionECAL", "JES_SinglePionHCAL","JES_TimePtEta",
+     "Trig_pt", "Trig_btag", "Trig_L1HT",
 	#  "JES_Total",
 
 	 "PU",
@@ -251,6 +251,7 @@ signal_systematic_eras_decorrelated = [
     "JES_RelativePtEC1", "JES_RelativePtEC2", 
     "JES_RelativeSample", "JES_RelativeStatEC", "JES_RelativeStatFSR",
     "JES_TimePtEta",
+    "Trig_pt", "Trig_btag", "Trig_L1HT",
 ]
 
 if args.Btag_SF == "WP":
@@ -265,8 +266,7 @@ data = "Data"
 if args.YEAR in ["2023", "2023BPiX", "2024", "2025"]:
     data = "Data_Parking"
 
-
-output_dir = "/afs/desy.de/user/" + getpass.getuser()[0] + "/" + getpass.getuser() + "/private/work/CMSSW_14_2_1/src/CombineHarvester/CombineTools/bin/InputFiles/"
+output_dir = "/afs/desy.de/user/" + getpass.getuser()[0] + "/" + getpass.getuser() + "/private/work/CMSSW_14_2_1/src/CombineHarvester/CombineTools/bin/InputFiles/4b"
 
 if not os.path.exists(output_dir):
     print(f"Input file directory '{output_dir}' does not exist. Creating it.")

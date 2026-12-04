@@ -167,10 +167,10 @@ else:
     BalanceClass = "NoBalanceClass"
 
 if args.runType == "test-only":
-    if args.YEAR == "2024" or args.YEAR == "2025":
-        filename_Tree = "Tree_Data_Parking.root"
-    else:
+    if args.YEAR == "2022" or args.YEAR == "2022EE" or args.YEAR == "2022Full":
         filename_Tree = "Tree_Data.root"
+    else:
+        filename_Tree = "Tree_Data_Parking.root"
 
     if args.YEAR == "2022Full":
         input_files = [
@@ -179,8 +179,8 @@ if args.runType == "test-only":
         ]
     elif args.YEAR == "2023Full":
         input_files = [
-            "/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/2023/Tree_Data.root",
-            "/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/2023BPix/Tree_Data.root",
+            "/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/2023/Tree_Data_Parking.root",
+            "/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/2023BPiX/Tree_Data_Parking.root",
         ]
     else:
         fulldata_path = f"/data/dust/group/cms/higgs-bb-desy/XToYHTo4b/SmallNtuples/Histograms/{args.YEAR}/"
@@ -228,11 +228,13 @@ if args.runType == "test-only":
     for i, name in enumerate(feature_names):
         var_data_map[name] = features_raw[:, i]
 
+    # Relative to the job directory <Background_XXX>/<region>_evaluation/SplitIndexN/,
+    # matching where fold_training.py writes the models (../{YEAR}/... from its run dir).
     base_model_dir = (
-        f"/data/dust/user/wanghaoy/XtoYH4b/Background_{args.YEAR}/{args.YEAR}/"
-        f"{args.TrainRegion}/Models/Model_{args.Model}_"
+        f"../../{args.YEAR}/{args.TrainRegion}/Models/Model_{args.Model}_"
         f"{'Scaling' if args.isScaling else 'NoScaling'}_BalanceClass/"
     )
+    print(f"Loading models from: {os.path.abspath(base_model_dir)}")
     print(f"Starting ensemble prediction for SplitIndex {args.SplitIndex} x {n_folds} folds...")
     
     all_fold_scores = []
