@@ -5,3 +5,7 @@ __pycache__/
 # Kerberos credential caches
 /run_scripts/wanghaoy.cc
 /fixed_masspoint_archive/run_scripts/wanghaoy.cc
+*.cc
+krb5cc*
+x509up*
+.netrc

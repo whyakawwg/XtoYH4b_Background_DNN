@@ -716,6 +716,13 @@ def processing(file_list, args=None):
     H_mass = tree_arr["Hcand_mass"]
     min_mask = (H_mass > 50) & (H_mass < 300)
     common_mask = ((H_mass < 90) | (H_mass > 150)) & min_mask
+
+    H1_b1b2_dR_mask = (tree_arr["H1_b1b2_dR"] > 0.8) 
+    H2_b1b2_dR_mask = (tree_arr["H2_b1b2_dR"] > 0.8)
+    common_mask = common_mask & H1_b1b2_dR_mask & H2_b1b2_dR_mask
+    # Ymass_mask = (tree_arr["Ycand_mass"] > 150) 
+    # common_mask = common_mask & Ymass_mask
+
     bkg_mask = (wp1 >= 3) & (wp2 >= 3) & (wp3 < 2) & (wp4 < 2) & common_mask & min_mask
 
     pt_cut_mask = (tree_arr["JetAK4_pt_1"] > 50) & (tree_arr["JetAK4_pt_2"] > 50) & \
@@ -738,6 +745,7 @@ def processing(file_list, args=None):
 
     if args.TestRegion == "3bHiggsMW":
         common_mask = ((H_mass >= 90) & (H_mass <= 150)) # Note this is different from other regions
+        common_mask = common_mask & H1_b1b2_dR_mask & H2_b1b2_dR_mask
         sig_mask = (wp1 >= 3) & (wp2 >= 3) & (wp3 >= 2) & (wp4 < 2) & common_mask & min_mask
         bkg_mask = (wp1 >= 3) & (wp2 >= 3) & (wp3 < 2) & (wp4 < 2) & common_mask & min_mask
         closure = [r"3b_{Higgs\ MW}", "2b", "2b_w"]

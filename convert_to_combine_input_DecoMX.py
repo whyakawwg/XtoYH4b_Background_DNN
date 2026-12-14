@@ -70,11 +70,16 @@ def convert():
             sys_map = [
                 ("_2b_w_sys_up",   f"_Systematic_Uncertainty_{args.YEAR}Up"),
                 ("_2b_w_sys_down", f"_Systematic_Uncertainty_{args.YEAR}Down"),
+                # Fully correlated stat: kept for diagnostics only, not used in the cards
                 ("_2b_w_stat_up",  f"_Statistical_Uncertainty_{args.YEAR}Up"),
                 ("_2b_w_stat_down", f"_Statistical_Uncertainty_{args.YEAR}Down"),
                 ("_2b_w_nc_3b_up", f"_NonClosure3b_Uncertainty_{args.YEAR}Up"),
                 ("_2b_w_nc_3b_down", f"_NonClosure3b_Uncertainty_{args.YEAR}Down"),
             ]
+            # Bin-by-bin statistical uncertainty, one nuisance per bin
+            for i in range(1, h_bkg.GetNbinsX() + 1):
+                sys_map.append((f"_2b_w_stat_bin{i}_up", f"_Statistical_Bin{i}_Uncertainty_{args.YEAR}Up"))
+                sys_map.append((f"_2b_w_stat_bin{i}_down", f"_Statistical_Bin{i}_Uncertainty_{args.YEAR}Down"))
             if prefix == "MY":
                 for my_bin in TARGET_MY_BINS:
                     sys_map.append((

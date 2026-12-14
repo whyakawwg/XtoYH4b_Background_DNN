@@ -362,3 +362,5 @@ f.Close()
 
 # python3 plot_fold.py --YEAR ${YEAR} --isScaling 1 --isBalanceClass 0 --Model DNN --runType ${run_type} --TrainRegion ${train_region} --TestRegion ${test_region} --Nfold 10
 # python3 plot_fold.py --YEAR 2025 --isScaling 1 --isBalanceClass 0 --Model DNN --runType test-only --TrainRegion 4b --TestRegion 4btest --MX 1800 --MY 600 --Nfold 10
+
+# python3 plot_fold.py --YEAR 2023Full --isScaling 1 --isBalanceClass 0 --Model DNN --runType test-only --TrainRegion 3b --TestRegion 3bHiggsMW --MX 1000 --MY 300 --SplitIndex 0 --Nfold 10

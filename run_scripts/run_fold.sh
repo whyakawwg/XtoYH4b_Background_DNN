@@ -4,17 +4,16 @@ YEAR=""
 MODE="" # 'train' or 'test'
 REGION="" # '4b' or '3b'
 TEST_REGION="" # '3btest', '3bHiggsMW', '4btest', '4bHiggsMW'
-PAIR_INDEX="0" # Four-jet pairing index for training
+PAIR_INDICES=(0 1 2) # Four-jet pairing indices for training (all run by default)
 SPLIT_INDEX="" # Selected 3b split for evaluation
 
 usage() {
-    echo "Usage: bash run_fold.sh -y <year> -m <train|test> -r <4b|3b> [-p <0|1|2>] [-s <0|1|2|3|4>]"
+    echo "Usage: bash run_fold.sh -y <year> -m <train|test> -r <4b|3b> [-s <0|1|2|3|4>]"
     echo "Options:"
     echo "  -y, --YEAR  <year>    [REQUIRED] Data taking year (e.g., 2024, 2025)"
     echo "  -m, --mode  <mode>    [REQUIRED] Execution mode: 'train' or 'test'"
     echo "  -r, --region <reg>    [REQUIRED] Analysis region: '4b' or '3b'" 
     echo "  -tr, --testregion <test_reg>    [OPTIONAL] Test region: '3btest', '3bHiggsMW', '4btest', '4bHiggsMW'"
-    echo "  -p, --pair-index <idx> [REQUIRED for training] Training pairing index: 0, 1, or 2 (default: 0)"
     echo "  -s, --split-index <idx> [REQUIRED for 3b test] Validation split: 0, 1, 2, 3, or 4"
     exit 1
 }
@@ -25,7 +24,6 @@ while [[ "$#" -gt 0 ]]; do
         -m|--mode) MODE="$2"; shift ;;
         -r|--region) REGION="$2"; shift ;;
         -tr|--testregion) TEST_REGION="$2"; shift ;;
-        -p|--pair-index) PAIR_INDEX="$2"; shift ;;
         -s|--split-index) SPLIT_INDEX="$2"; shift ;;
         -h|--help) usage ;;
         *) echo "[ERROR] Unknown parameter: $1"; usage ;;
@@ -49,11 +47,6 @@ if [[ "$REGION" != "3b" && "$REGION" != "4b" ]]; then
     exit 1
 fi
 
-if [[ "$PAIR_INDEX" != "0" && "$PAIR_INDEX" != "1" && "$PAIR_INDEX" != "2" ]]; then
-    echo "[ERROR] Pair index must be 0, 1, or 2. Received: ${PAIR_INDEX}"
-    exit 1
-fi
-
 if [[ -n "$SPLIT_INDEX" && ! "$SPLIT_INDEX" =~ ^[0-4]$ ]]; then
     echo "[ERROR] Split index must be 0, 1, 2, 3, or 4. Received: ${SPLIT_INDEX}"
     exit 1
@@ -66,7 +59,7 @@ fi
 
 echo "[INFO] Preparing ${MODE}ing jobs for YEAR=${YEAR} and REGION=${REGION}"
 if [[ "$MODE" == "train" ]]; then
-    echo "[INFO] Training pairing index: ${PAIR_INDEX} (pair${PAIR_INDEX})"
+    echo "[INFO] Training pairing indices: ${PAIR_INDICES[*]}"
 fi
 
 
@@ -110,7 +103,7 @@ CMSSW_dir="/afs/desy.de/user/w/wanghaoy/private/work/CMSSW_14_2_1/src/XtoYH4b/"
 if [[ "$MODE" == "train" ]]; then
     script_name="fold_training.py"
     output_dir="${input_dir}/TestTrain_BackgroundEstimation_condor"
-    output_job_dir="${output_dir}/${REGION}/job3/pair${PAIR_INDEX}"
+    output_job_dir="${output_dir}/${REGION}/job3"
     isBalance=1
 else
     script_name="fold_unroll${REGION}_evaluation_removeempty.py"
@@ -124,11 +117,17 @@ else
 fi
 
 mkdir -p "$output_job_dir/logs"
+if [[ "$MODE" == "train" ]]; then
+    for pair in "${PAIR_INDICES[@]}"; do
+        mkdir -p "$output_job_dir/pair${pair}/logs"
+    done
+fi
 cp "${base_script_dir}/${script_name}" "$output_dir"
 [[ "$MODE" == "test" ]] && cp "${base_script_dir}/${plot_script_name}" "$output_dir"
 
 
 declare -A jobs
+declare -A job_dirs # per-job directory for execute/submit scripts and logs
 
 load_mass_points() {
     local filename_tree="Tree_Data.root"
@@ -191,19 +190,23 @@ load_mass_points() {
 
 if [[ "$MODE" == "train" ]]; then
     # Training logic: Handle 3b split vs standard 4b
-    if [[ "$REGION" == "3b" ]]; then
-        for split in {0..4}; do
-            for i in $(seq 1 $n_folds); do
-                job_key="DNN_${REGION}vs2b_${special_name}_Fold${i}_Split${split}_Pair${PAIR_INDEX}"
-                jobs["$job_key"]="python3 ${script_name} --YEAR ${YEAR} --isScaling 1 --isBalanceClass 1 --Model DNN --runType train-only --TrainRegion ${REGION} --TestRegion ${TEST_REGION} --foldN ${i} --Nfold ${n_folds} --SplitIndex ${split} --pair-index ${PAIR_INDEX}"
+    for pair in "${PAIR_INDICES[@]}"; do
+        if [[ "$REGION" == "3b" ]]; then
+            for split in {0..4}; do
+                for i in $(seq 1 $n_folds); do
+                    job_key="DNN_${REGION}vs2b_${special_name}_Fold${i}_Split${split}_Pair${pair}"
+                    jobs["$job_key"]="python3 ${script_name} --YEAR ${YEAR} --isScaling 1 --isBalanceClass 1 --Model DNN --runType train-only --TrainRegion ${REGION} --TestRegion ${TEST_REGION} --foldN ${i} --Nfold ${n_folds} --SplitIndex ${split} --pair-index ${pair}"
+                    job_dirs["$job_key"]="$output_job_dir/pair${pair}"
+                done
             done
-        done
-    else
-        for i in $(seq 1 $n_folds); do
-            job_key="DNN_${REGION}vs2b_${special_name}_Fold${i}_Pair${PAIR_INDEX}"
-            jobs["$job_key"]="python3 ${script_name} --YEAR ${YEAR} --isScaling 1 --isBalanceClass 1 --Model DNN --runType train-only --TrainRegion ${REGION} --TestRegion ${TEST_REGION} --foldN ${i} --Nfold ${n_folds} --pair-index ${PAIR_INDEX}"
-        done
-    fi
+        else
+            for i in $(seq 1 $n_folds); do
+                job_key="DNN_${REGION}vs2b_${special_name}_Fold${i}_Pair${pair}"
+                jobs["$job_key"]="python3 ${script_name} --YEAR ${YEAR} --isScaling 1 --isBalanceClass 1 --Model DNN --runType train-only --TrainRegion ${REGION} --TestRegion ${TEST_REGION} --foldN ${i} --Nfold ${n_folds} --pair-index ${pair}"
+                job_dirs["$job_key"]="$output_job_dir/pair${pair}"
+            done
+        fi
+    done
 else
     declare -a MASS_POINTS
     load_mass_points || exit 1
@@ -227,8 +230,9 @@ master_submit="$output_job_dir/condor_submit_${MODE}_${REGION}_${special_name}.s
 : > "$master_submit"
 
 for name in "${!jobs[@]}"; do
-    exe_file="$output_job_dir/execute_${name}.sh"
-    sub_file="$output_job_dir/submit_${name}.sh"
+    job_dir="${job_dirs[$name]:-$output_job_dir}"
+    exe_file="$job_dir/execute_${name}.sh"
+    sub_file="$job_dir/submit_${name}.sh"
 
     cat << EOF > "$exe_file"
 #!/bin/bash
@@ -246,9 +250,9 @@ executable = $exe_file
 getenv     = TRUE
 request_memory = 24 GB
 request_cpus = 4
-log        = $output_job_dir/logs/job_${name}.log
-output     = $output_job_dir/logs/job_${name}.out
-error      = $output_job_dir/logs/job_${name}.err
+log        = $job_dir/logs/job_${name}.log
+output     = $job_dir/logs/job_${name}.out
+error      = $job_dir/logs/job_${name}.err
 notification = never
 should_transfer_files   = YES
 when_to_transfer_output = ON_EXIT

@@ -559,19 +559,18 @@ def _plot_unc_histograms_impl(
         alpha_list       = [1.0, 1.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0]
 
         if args.TestRegion == "3bHiggsMW" or args.TestRegion == "4bHiggsMW":
-            for var in ["MX", "Unrolled_MXMY"]:
-                for suffix, c in [("nc_up","purple"), ("nc_down","purple")]:
-                    h = f_in.Get(f"{var}_2b_w_{suffix}")
-                    if h:
-                        hist_list.append(h);       hist_labels.append(f"2b_w_{suffix}")
-                        color_list.append(c);      alpha_list.append(0.5)
-                    line_style_list.append("-.")
-            for var in ["MY"]:
-                for suffix, c in [("modified_nc_up","purple"), ("modified_nc_down","purple")]:
-                    h = f_in.Get(f"{var}_2b_w_{suffix}")
-                    if h:
-                        hist_list.append(h);       hist_labels.append(f"2b_w_{suffix}")
-                        color_list.append(c);      alpha_list.append(0.5)
+            # MX / Unrolled_MXMY use the original NC; MY uses the modified NC.
+            if var in ("MX", "Unrolled_MXMY"):
+                nc_suffixes = ["nc_up", "nc_down"]
+            elif var == "MY":
+                nc_suffixes = ["modified_nc_up", "modified_nc_down"]
+            else:
+                nc_suffixes = []
+            for suffix in nc_suffixes:
+                h = f_in.Get(f"{var}_2b_w_{suffix}")
+                if h:
+                    hist_list.append(h);       hist_labels.append(f"2b_w_{suffix}")
+                    color_list.append("purple"); alpha_list.append(0.5)
                     line_style_list.append("-.")
 
         # Caller-supplied extra histograms (e.g. per-bin MY uncertainties)
@@ -988,18 +987,35 @@ def run_create_uncertainty_histograms(args):
             h_data    = _build_th1(f"{var}_data_4b", y_3T, edges_array,
                                   err_per_bin=None, epsilon=0.0)
             h_nominal = _mh("2b_w_nominal", np.maximum(y_mean, epsilon), err_per_bin=err_stat)
+            # Fully correlated stat: kept for diagnostics/plots, not used in the cards
             h_stat_up   = _mh("2b_w_stat_up",   np.maximum(y_mean + err_stat, epsilon))
             h_stat_down = _mh("2b_w_stat_down",  np.maximum(y_mean - err_stat, epsilon))
-            h_sys_up    = _mh("2b_w_sys_up",     np.maximum(y_mean + err_sys,  epsilon))
+            h_sys_up   = _mh("2b_w_sys_up",     np.maximum(y_mean + err_sys,  epsilon))
             h_sys_down  = _mh("2b_w_sys_down",   np.maximum(y_mean - err_sys,  epsilon))
             h_tot_up    = _mh("2b_w_total_up",   np.maximum(y_mean + err_tot,  epsilon))
             h_tot_down  = _mh("2b_w_total_down", np.maximum(y_mean - err_tot,  epsilon))
-            
+
 
             f_out.cd()
             for h in [h_data, h_nominal, h_stat_up, h_stat_down,
                       h_sys_up, h_sys_down, h_tot_up, h_tot_down]:
                 h.Write()
+
+            # Bin-by-bin statistical uncertainty: one up/down pair per bin,
+            # only that bin is shifted by +/- err_stat, all others stay nominal.
+            for stat_bin in range(1, nbins + 1):
+                stat_shift = np.zeros(nbins)
+                stat_shift[stat_bin - 1] = err_stat[stat_bin - 1]
+                h_stat_bin_up = _mh(
+                    f"2b_w_stat_bin{stat_bin}_up",
+                    np.maximum(y_mean + stat_shift, epsilon),
+                )
+                h_stat_bin_down = _mh(
+                    f"2b_w_stat_bin{stat_bin}_down",
+                    np.maximum(y_mean - stat_shift, epsilon),
+                )
+                h_stat_bin_up.Write(); h_stat_bin_down.Write()
+            print(f"Added {nbins} bin-by-bin stat variations for {var}.")
 
             if not SaveNonClosure:
                 h_nc_up   = _mh("2b_w_nc_up",   np.maximum(y_mean + err_nc, epsilon))
